@@ -1,0 +1,56 @@
+# .github/workflows/deploy.yml
+name: CI/CD Pipeline for Windows Web Server
+
+# 1. Триггер: запуск при пуше в ветку main
+on:
+  push:
+    branches: [ main ]
+
+# Переменные окружения для удобства
+env:
+  WEB_SERVER_PATH: 'C:\WebSites\MyApp'
+
+jobs:
+  # 2. JOB 1: Тестирование (выполняется ДО деплоя)
+  test-job:
+    name: Run automated tests
+    runs-on: self-hosted
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Execute test script
+        shell: powershell
+        run: ./test.ps1
+        # Если скрипт вернёт exit 1 — pipeline остановится
+
+  # 3. JOB 2: Деплой (зависит от успеха теста)
+  deploy-job:
+    name: Deploy to IIS Server
+    runs-on: self-hosted
+    needs: test-job   # <-- Запускается только после успеха test-job
+
+    steps:
+      - name: Get latest code
+        uses: actions/checkout@v4
+
+      - name: Stop IIS Site
+        shell: powershell
+        run: |
+          Write-Host "Stopping IIS Site..."
+          & 'C:\Windows\System32\netsrv\appcmd.exe' stop site "MyApp"
+
+      - name: Copy files to web directory
+        shell: powershell
+        run: |
+          Write-Host "Copying files to $env:WEB_SERVER_PATH"
+          robocopy . $env:WEB_SERVER_PATH /MIR /R:1 /W:1
+          exit 0   # robocopy возвращает код 1 при успехе — это не ошибка
+
+      - name: Start IIS Site
+        shell: powershell
+        run: |
+          Write-Host "Starting IIS Site..."
+          & 'C:\Windows\System32\netsrv\appcmd.exe' start site "MyApp"
+          Write-Host "Deployment completed!"
