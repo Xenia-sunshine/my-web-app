@@ -1,7 +1,7 @@
 # .github/workflows/deploy.yml
 name: CI/CD Pipeline for Windows Web Server
 
-# 1. Триггер: запуск при пуше в ветку master (исправлено)
+# 1. Триггер: запуск при пуше в ветку master
 on:
   push:
     branches: [ master ]
@@ -39,7 +39,7 @@ jobs:
         shell: powershell
         run: |
           Write-Host "Stopping IIS Site..."
-          & 'C:\Windows\System32\netsrv\appcmd.exe' stop site "MyApp"
+          & 'C:\Windows\System32\inetsrv\appcmd.exe' stop site "MyApp"
 
       - name: Copy files to web directory
         shell: powershell
@@ -52,5 +52,5 @@ jobs:
         shell: powershell
         run: |
           Write-Host "Starting IIS Site..."
-          & 'C:\Windows\System32\netsrv\appcmd.exe' start site "MyApp"
+          & 'C:\Windows\System32\inetsrv\appcmd.exe' start site "MyApp"
           Write-Host "Deployment completed!"
