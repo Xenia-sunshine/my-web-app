@@ -1,10 +1,10 @@
 # .github/workflows/deploy.yml
 name: CI/CD Pipeline for Windows Web Server
 
-# 1. Триггер: запуск при пуше в ветку main
+# 1. Триггер: запуск при пуше в ветку master (исправлено)
 on:
   push:
-    branches: [ main ]
+    branches: [ master ]
 
 # Переменные окружения для удобства
 env:
